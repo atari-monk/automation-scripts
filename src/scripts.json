@@ -1,0 +1,12 @@
+{
+  "groups": [
+    {
+      "name": "automation scripts",
+      "scripts": ["log", "logi", "ytdb", "project"]
+    },
+    {
+      "name": "git",
+      "scripts": ["gfix"]
+    }
+  ]
+}

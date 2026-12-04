@@ -1,26 +1,26 @@
-## Index
+# index
 
-- [Usage](usage.md)
+- [usage](usage.md)
 
-### Srs
+## srs
 
-#### Script
+### script
 
-- [Log](srs/script/log.md)
-- [Log Input](srs/script/log-input.md)
-- [Yt db](srs/script/yt-db.md)
-- [Create Project](srs/script/create-project.md)
+- [log](srs/script/log.md)
+- [log input](srs/script/log-input.md)
+- [yt db](srs/script/yt-db.md)
+- [create project](srs/script/create-project.md)
 
-#### Lib
+### lib
 
-- [Logger](srs/lib/logger.md)
-- [Cli](srs/lib/cli.md)
-- [File System](srs/lib/file-system.md)
-- [Json Helper](srs/lib/json-helper.md)
-- [Project Files](srs/lib/project-files.md)
-- [Typescript Library](srs/lib/typescript-library.md)
-- [Typescript Vite App](srs/lib/typescript_vite_app.md)
+- [logger](srs/lib/logger.md)
+- [cli](srs/lib/cli.md)
+- [file system](srs/lib/file-system.md)
+- [json helper](srs/lib/json-helper.md)
+- [project files](srs/lib/project-files.md)
+- [typescript library](srs/lib/typescript-library.md)
+- [typescript vite app](srs/lib/typescript_vite_app.md)
 
-### Note
+## note
 
-- [Log Level](note/log-level.md)
+- [log level](note/log-level.md)
