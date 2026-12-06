@@ -10,6 +10,7 @@
 - [log input](srs/script/log-input.md)
 - [yt db](srs/script/yt-db.md)
 - [create project](srs/script/create-project.md)
+- [context-pack](srs/script/context-pack.md)
 
 ### lib
 

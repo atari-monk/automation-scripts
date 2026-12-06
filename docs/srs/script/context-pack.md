@@ -1,0 +1,5 @@
+- accept json file path as cli argument
+- json: source folder, file names (without extensions), output markdown path
+- read specified files from source folder
+- generate one markdown file with each file name and its complete contents in a language-specific fenced code block
+- save markdown to specified output path
