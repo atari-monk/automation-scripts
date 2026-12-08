@@ -1,5 +1,18 @@
-- accept json file path as cli argument
-- json: source folder, file names (without extensions), output markdown path
-- read specified files from source folder
-- generate one markdown file with each file name and its complete contents in a language-specific fenced code block
-- save markdown to specified output path
+- accept a json configuration file path as a positional cli argument
+- support `-h` and `--help` options
+- json configuration must contain:
+  - `sources`: list of source objects, each containing:
+    - `source_folder`: source directory path
+    - `files`: list of relative file paths, including extensions
+  - `output_path`: destination markdown file path
+- read specified files from their respective source directories using utf-8 encoding
+- report an error if a specified file does not exist or is not a regular file
+- generate a single markdown document with one section per source file
+- use each file's relative path as a level-two markdown heading
+- include complete file contents in fenced code blocks
+- use language identifiers based on supported file extensions
+- use unlabelled code blocks for unsupported file extensions
+- preserve source and file order
+- preserve original file contents
+- create the output directory if it does not exist
+- save the markdown document using utf-8 encoding

@@ -5,16 +5,25 @@ from pathlib import Path
 from typing import TypedDict
 
 
-class ConfigData(TypedDict):
+class SourceData(TypedDict):
     source_folder: str
     files: list[str]
+
+
+class ConfigData(TypedDict):
+    sources: list[SourceData]
     output_path: str
 
 
 @dataclass(frozen=True)
-class Config:
+class Source:
     source_folder: Path
     files: list[Path]
+
+
+@dataclass(frozen=True)
+class Config:
+    sources: list[Source]
     output_path: Path
 
 
@@ -28,13 +37,14 @@ class SourceFile:
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
-            "Combines multiple source files into a single Markdown file. "
+            "Combines multiple source files into a single Markdown document. "
             "File contents are wrapped in language-specific code blocks."
         ),
         epilog=(
             "The JSON configuration must contain:\n"
-            '  - "source_folder": directory containing source files\n'
-            '  - "files": list of relative file paths inside source_folder\n'
+            '  - "sources": list of source objects containing:\n'
+            '      - "source_folder": directory containing source files\n'
+            '      - "files": list of relative file paths\n'
             '  - "output_path": destination Markdown file path'
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -54,8 +64,13 @@ def parse_config(json_path: Path) -> Config:
         data: ConfigData = json.load(file)
 
     return Config(
-        source_folder=Path(data["source_folder"]),
-        files=[Path(file) for file in data["files"]],
+        sources=[
+            Source(
+                source_folder=Path(source["source_folder"]),
+                files=[Path(file) for file in source["files"]],
+            )
+            for source in data["sources"]
+        ],
         output_path=Path(data["output_path"]),
     )
 
@@ -63,19 +78,22 @@ def parse_config(json_path: Path) -> Config:
 def read_source_files(config: Config) -> list[SourceFile]:
     source_files: list[SourceFile] = []
 
-    for relative_path in config.files:
-        path = config.source_folder / relative_path
+    for source in config.sources:
+        for relative_path in source.files:
+            path = source.source_folder / relative_path
 
-        if not path.is_file():
-            raise FileNotFoundError(f"File not found: {path}")
+            if not path.is_file():
+                raise FileNotFoundError(
+                    f"File does not exist or is not a regular file: {path}"
+                )
 
-        source_files.append(
-            SourceFile(
-                name=relative_path.as_posix(),
-                extension=path.suffix.lstrip("."),
-                content=path.read_text(encoding="utf-8"),
+            source_files.append(
+                SourceFile(
+                    name=relative_path.as_posix(),
+                    extension=path.suffix.lstrip("."),
+                    content=path.read_text(encoding="utf-8"),
+                )
             )
-        )
 
     return source_files
 
@@ -85,33 +103,78 @@ def get_language(extension: str) -> str:
         "py": "python",
         "js": "javascript",
         "jsx": "jsx",
+        "mjs": "javascript",
+        "cjs": "javascript",
         "ts": "typescript",
         "tsx": "tsx",
         "html": "html",
+        "htm": "html",
         "css": "css",
         "scss": "scss",
+        "sass": "sass",
+        "less": "less",
         "json": "json",
         "md": "markdown",
         "yml": "yaml",
         "yaml": "yaml",
         "xml": "xml",
+        "svg": "xml",
         "sh": "bash",
         "bash": "bash",
+        "zsh": "bash",
         "c": "c",
         "h": "c",
         "cpp": "cpp",
+        "cc": "cpp",
+        "cxx": "cpp",
         "hpp": "cpp",
+        "hh": "cpp",
+        "hxx": "cpp",
         "rs": "rust",
         "go": "go",
         "java": "java",
         "kt": "kotlin",
+        "kts": "kotlin",
         "swift": "swift",
         "rb": "ruby",
         "php": "php",
         "sql": "sql",
         "toml": "toml",
         "ini": "ini",
+        "cfg": "ini",
         "txt": "text",
+        "dockerfile": "dockerfile",
+        "vue": "vue",
+        "svelte": "svelte",
+        "graphql": "graphql",
+        "gql": "graphql",
+        "proto": "protobuf",
+        "lua": "lua",
+        "pl": "perl",
+        "r": "r",
+        "dart": "dart",
+        "ex": "elixir",
+        "exs": "elixir",
+        "erl": "erlang",
+        "hrl": "erlang",
+        "hs": "haskell",
+        "lhs": "haskell",
+        "scala": "scala",
+        "sc": "scala",
+        "clj": "clojure",
+        "cljs": "clojure",
+        "groovy": "groovy",
+        "gradle": "groovy",
+        "ps1": "powershell",
+        "psm1": "powershell",
+        "bat": "batch",
+        "cmd": "batch",
+        "makefile": "makefile",
+        "mk": "makefile",
+        "cmake": "cmake",
+        "tf": "hcl",
+        "hcl": "hcl",
+        "lock": "text",
     }
 
     return languages.get(extension.lower(), "")
@@ -158,11 +221,13 @@ def main() -> None:
     parser = create_parser()
     args = parser.parse_args()
 
-    config = parse_config(args.config)
-    source_files = read_source_files(config)
-    markdown = generate_markdown(source_files)
-
-    write_markdown(config.output_path, markdown)
+    try:
+        config = parse_config(args.config)
+        source_files = read_source_files(config)
+        markdown = generate_markdown(source_files)
+        write_markdown(config.output_path, markdown)
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        parser.exit(1, f"Error: {error}\n")
 
 
 if __name__ == "__main__":

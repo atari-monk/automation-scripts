@@ -10,7 +10,7 @@
     },
     {
       "name": "files",
-      "scripts": ["file", "context"]
+      "scripts": ["file", "context", "index"]
     }
   ]
 }
