@@ -1,5 +1,6 @@
 # index
 
+- [bash](bash.md)
 - [log-level](log-level.md)
 - [usage](usage.md)
 
@@ -10,6 +11,7 @@
 - [json-helper](srs-lib/json-helper.md)
 - [logger](srs-lib/logger.md)
 - [project-files](srs-lib/project-files.md)
+- [project-paths](srs-lib/project-paths.md)
 - [prompt-generator](srs-lib/prompt-generator.md)
 - [string-helpers](srs-lib/string-helpers.md)
 - [typescript-library](srs-lib/typescript-library.md)

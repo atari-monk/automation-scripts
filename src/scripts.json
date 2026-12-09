@@ -10,7 +10,7 @@
     },
     {
       "name": "files",
-      "scripts": ["file", "context", "index", "prompt"]
+      "scripts": ["file", "context", "index", "prompt", "project-paths"]
     }
   ]
 }
