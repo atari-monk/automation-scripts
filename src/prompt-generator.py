@@ -114,7 +114,7 @@ def write_output(path: Path, content: str) -> None:
 
 def main() -> None:
     if len(sys.argv) != 2:
-        raise ValueError("Usage: python prompt-generator.py prompts.json")
+        raise ValueError("Usage: prompt prompts.json (path)")
 
     config = load_config(Path(sys.argv[1]))
     content = generate_prompt(config)

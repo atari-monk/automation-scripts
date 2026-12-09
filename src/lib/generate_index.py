@@ -1,16 +1,29 @@
 from pathlib import Path
 
 
-def generate_index(content_path: str | Path) -> None:
+def generate_index(content_path: str | Path, is_docs: bool = False) -> None:
     content_path = Path(content_path).resolve()
 
     if not content_path.is_dir():
         raise NotADirectoryError(content_path)
 
-    # The index is created in the parent directory of content.
-    output_path = content_path.parent / "index.md"
+    output_path = (
+        content_path / "index.md"
+        if is_docs
+        else content_path.parent / "index.md"
+    )
+
+    link_root = content_path if is_docs else content_path.parent
 
     lines = ["# index", ""]
+
+    # Process Markdown files directly inside content.
+    for file in sorted(content_path.glob("*.md")):
+        relative_path = file.relative_to(link_root)
+        lines.append(f"- [{file.stem}]({relative_path.as_posix()})")
+
+    if lines[-1] != "":
+        lines.append("")
 
     # Process folders alphabetically.
     for folder in sorted(content_path.iterdir()):
@@ -24,13 +37,8 @@ def generate_index(content_path: str | Path) -> None:
 
         # Process Markdown files alphabetically.
         for file in sorted(folder.rglob("*.md")):
-            relative_path = file.relative_to(content_path.parent)
-            link = relative_path.as_posix()
-
-            # Preserve the original filename (without extension).
-            name = file.stem
-
-            lines.append(f"- [{name}]({link})")
+            relative_path = file.relative_to(link_root)
+            lines.append(f"- [{file.stem}]({relative_path.as_posix()})")
 
         lines.append("")
 

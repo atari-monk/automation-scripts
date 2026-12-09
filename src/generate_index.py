@@ -11,9 +11,9 @@ def create_parser() -> argparse.ArgumentParser:
             "structure and Markdown files inside a content directory"
         ),
         epilog=(
-            "example: python generate_index.py ./content\n"
-            "the generated index.md file will be placed in the "
-            "parent directory of the content folder"
+            "example: python generate_index.py ./content -d\n"
+            "the generated index.md file will be placed according "
+            "to the docs flag"
         ),
     )
 
@@ -21,6 +21,13 @@ def create_parser() -> argparse.ArgumentParser:
         "path",
         type=Path,
         help="path to the content directory to generate an index from",
+    )
+
+    parser.add_argument(
+        "-d",
+        "--docs",
+        action="store_true",
+        help="generate an index for a docs directory",
     )
 
     return parser
@@ -31,7 +38,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        generate_index(args.path)
+        generate_index(args.path, is_docs=args.docs)
     except (NotADirectoryError, PermissionError, OSError) as error:
         parser.error(str(error))
 
