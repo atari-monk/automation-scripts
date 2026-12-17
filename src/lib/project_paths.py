@@ -85,11 +85,8 @@ def collect_paths(
 
         for entry in entries:
             if entry.is_dir():
-                if is_ignored(entry, root, ignored_folders):
-                    continue
-
-                paths.append(entry)
-                scan(entry)
+                if not is_ignored(entry, root, ignored_folders):
+                    scan(entry)
 
             elif entry.is_file():
                 if not is_ignored(entry, root, ignored_files):
@@ -124,14 +121,41 @@ def create_markdown(
     return "\n".join(lines)
 
 
+def create_full_paths(paths: list[Path]) -> str:
+    return "".join(f"{path.resolve().as_posix()}\n" for path in paths)
+
+
+def create_relative_paths(
+    root: Path,
+    paths: list[Path],
+) -> str:
+    root = root.resolve()
+
+    return "".join(
+        f"{path.relative_to(root).as_posix()}\n"
+        for path in paths
+    )
+
+
 def write_project_paths(
     root: Path,
     output: Path,
     config_path: Path,
 ) -> None:
+    root = root.resolve()
+    output = root / output
+
     config = load_ignore_config(config_path)
     paths = collect_paths(root, config)
-    content = create_markdown(root, paths)
 
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(content, encoding="utf-8")
+    output.mkdir(parents=True, exist_ok=True)
+
+    (output / "paths.txt").write_text(
+        create_full_paths(paths),
+        encoding="utf-8",
+    )
+
+    (output / "paths-relative.txt").write_text(
+        create_relative_paths(root, paths),
+        encoding="utf-8",
+    )
