@@ -2,3 +2,6 @@ __pycache__
 .ruff_cache
 prompt
 .venv
+
+data/paths-relative.txt
+data/paths.txt

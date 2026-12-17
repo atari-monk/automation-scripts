@@ -1,0 +1,4 @@
+- implement structs and functions in lib file
+- implement script using template
+  - invoke lib functions
+  - define argparse cli with help
