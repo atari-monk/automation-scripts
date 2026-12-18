@@ -1,0 +1,6 @@
+- implement core logic as functions in the lib file
+- use dataclasses for structured data
+- keep the script as a thin cli layer
+  - invoke lib functions
+  - define argparse cli with help
+  - handle errors and exit codes

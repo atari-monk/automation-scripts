@@ -1,27 +1,27 @@
-# prompt generator
+prompt generator
 
-## input
+### input
 
 - accept path to `prompts.json`
 - load prompt configuration from the specified file
 
-## active prompt
+### active prompt
 
 - identify prompt matching the active name
 - generate content only for the active prompt
 
-## output
+### script output
 
 - generate `prompt.md` at the configured output path
 - preserve section order
 - use section titles as markdown headings
-- include referenced file names and contents for each section
+- depending on `path` flag print relative file path or skip it
 - wrap file contents in markdown code blocks when `block` is `true`
 - output plain file contents when `block` is `false`
 - separate multiple files within a section
 - preserve file content without modifications
 
-## validation
+### validation
 
 - reject missing or invalid configuration files
 - reject missing active prompts
