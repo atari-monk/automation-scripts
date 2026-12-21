@@ -6,6 +6,7 @@ from lib.generate_index import generate_index
 
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
+        prog="index",
         description=(
             "generates an index.md file based on the directory "
             "structure and Markdown files inside a content directory"

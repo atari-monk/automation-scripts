@@ -5,6 +5,7 @@ from lib.gfix import gfix
 
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
+        prog="gfix",
         description="amends the last Git commit and pushes changes",
         epilog=(
             "if no project is provided, the current Git repository "

@@ -9,8 +9,16 @@
       "scripts": ["gfix"]
     },
     {
+      "name": "markdown",
+      "scripts": ["index", "clip-md"]
+    },
+    {
       "name": "files",
-      "scripts": ["file", "context", "index", "prompt", "project-paths"]
+      "scripts": ["file", "project-paths"]
+    },
+    {
+      "name": "prompts",
+      "scripts": ["context", "prompt"]
     }
   ]
 }
