@@ -2,7 +2,6 @@
 
 - [bash](bash.md)
 - [implementation](implementation.md)
-- [index](index.md)
 - [log-level](log-level.md)
 - [usage](usage.md)
 
