@@ -24,10 +24,10 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "-d",
-        "--docs",
+        "-i",
+        "--inside",
         action="store_true",
-        help="generate an index for a docs directory",
+        help="generate index.md inside the content directory",
     )
 
     return parser
@@ -38,7 +38,7 @@ def main() -> None:
     args = parser.parse_args()
 
     try:
-        generate_index(args.path, is_docs=args.docs)
+        generate_index(args.path, inside=args.inside)
     except (NotADirectoryError, PermissionError, OSError) as error:
         parser.error(str(error))
 

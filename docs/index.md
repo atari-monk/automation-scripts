@@ -23,3 +23,7 @@
 - [typescript-library](srs/typescript-library.md)
 - [typescript_vite_app](srs/typescript_vite_app.md)
 - [yt-db](srs/yt-db.md)
+
+## usage
+
+- [gfix](usage/gfix.md)

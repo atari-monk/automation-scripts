@@ -1,7 +1,7 @@
 from pathlib import Path
 
 
-def generate_index(content_path: str | Path, is_docs: bool = False) -> None:
+def generate_index(content_path: str | Path, inside: bool = False) -> None:
     content_path = Path(content_path).resolve()
 
     if not content_path.is_dir():
@@ -9,16 +9,19 @@ def generate_index(content_path: str | Path, is_docs: bool = False) -> None:
 
     output_path = (
         content_path / "index.md"
-        if is_docs
+        if inside
         else content_path.parent / "index.md"
     )
 
-    link_root = content_path if is_docs else content_path.parent
+    link_root = content_path if inside else content_path.parent
 
     lines = ["# index", ""]
 
     # Process Markdown files directly inside content.
     for file in sorted(content_path.glob("*.md")):
+        if file == output_path:
+            continue
+
         relative_path = file.relative_to(link_root)
         lines.append(f"- [{file.stem}]({relative_path.as_posix()})")
 
