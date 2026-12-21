@@ -34,10 +34,13 @@ clipboard = subprocess.run(
 
 TARGET.write_bytes(clipboard.stdout)
 
-index_command = ["index", str(BASE)]
+index_command = ["python3", "/home/atari-monk/atari-monk/project/automation-scripts/src/generate_index.py", str(BASE)]
 
 if "docs" in Path(args.project).parts:
     index_command.append("-i")
 
 subprocess.run(index_command, check=True)
-subprocess.run(["gfix", args.project], check=True)
+
+gfix_command = ["python3", "/home/atari-monk/atari-monk/project/automation-scripts/src/gfix.py", str(args.project)]
+
+subprocess.run(gfix_command, check=True)
