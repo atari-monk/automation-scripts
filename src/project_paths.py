@@ -40,9 +40,6 @@ def main() -> None:
     parser = create_parser()
     args = parser.parse_args()
 
-    if args.output.is_absolute():
-        parser.error("Output path must be relative.")
-
     try:
         write_project_paths(
             root=args.path,

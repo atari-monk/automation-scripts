@@ -143,7 +143,7 @@ def write_project_paths(
     config_path: Path,
 ) -> None:
     root = root.resolve()
-    output = root / output
+    output = output.resolve()
 
     config = load_ignore_config(config_path)
     paths = collect_paths(root, config)
