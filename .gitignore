@@ -1,7 +1,8 @@
 __pycache__
 .ruff_cache
-prompt
 .venv
+
+prompt/prompt.md
 
 data/paths-relative.txt
 data/paths.txt

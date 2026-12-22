@@ -1,0 +1,90 @@
+{
+  "output": "/home/atari-monk/atari-monk/project/automation-scripts/prompt/prompt.md",
+  "active": "implement_srs",
+  "prompts": [
+    {
+      "name": "implement_srs",
+      "sections": [
+        {
+          "level": "#",
+          "title": "Task",
+          "block": false,
+          "path": false,
+          "context": "implement_srs_task"
+        },
+        {
+          "level": "##",
+          "title": "Software Requirements Specification",
+          "block": false,
+          "path": false,
+          "files": [
+            "/home/atari-monk/atari-monk/project/automation-scripts/docs/srs/project-paths.md"
+          ]
+        },
+        {
+          "level": "##",
+          "title": "Script Template",
+          "block": true,
+          "path": false,
+          "context": "script_template"
+        }
+      ]
+    },
+    {
+      "name": "implement_update",
+      "sections": [
+        {
+          "level": "#",
+          "title": "Task",
+          "block": false,
+          "path": false,
+          "context": "implement_update_task"
+        },
+        {
+          "level": "##",
+          "title": "Software Requirements Specification",
+          "block": false,
+          "path": false,
+          "files": [
+            "/home/atari-monk/atari-monk/project/automation-scripts/docs/srs/prompt-generator.md"
+          ]
+        },
+        {
+          "level": "##",
+          "title": "Existing Implementation",
+          "block": true,
+          "path": true,
+          "context": "prompt_generator_existing_source"
+        },
+        {
+          "level": "##",
+          "title": "Proposed Implementation",
+          "block": true,
+          "path": true,
+          "context": "prompt_generator_proposed_source"
+        }
+      ]
+    },
+    {
+      "name": "markdown_tts",
+      "sections": [
+        {
+          "level": "#",
+          "title": "Task",
+          "block": false,
+          "path": false,
+          "context": "markdown_tts_task"
+        },
+        {
+          "level": "##",
+          "title": "Doc",
+          "block": true,
+          "path": false,
+          "files": [
+            "/home/atari-monk/atari-monk/project/automation-scripts/docs/srs/prompt-generator.md"
+          ]
+        }
+      ]
+    }
+  ]
+}

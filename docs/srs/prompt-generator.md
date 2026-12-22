@@ -1,31 +1,31 @@
-prompt generator
+Prompt Generator:
 
-### input
+### Input
 
-- accept path to `context.json`
-- accept path to `prompt.json`
-- load configurations from the specified file
-- combine data needed by prompt
+- Accept path to `context.json`.
+- Accept path to `prompt.json`.
+- Load configurations from the specified file.
+- Combine data needed by prompt.
 
-### active prompt
+### Active prompt
 
-- identify prompt matching the active name
-- generate content only for the active prompt
+- Identify prompt matching the active name.
+- Generate content only for the active prompt.
 
-### script output
+### Script output
 
-- generate `prompt.md` at the configured output path
-- preserve section order
-- use section titles as markdown headings
-- depending on `path` flag print relative file path or skip it
-- wrap file contents in markdown code blocks when `block` is `true`
-- output plain file contents when `block` is `false`
-- separate multiple files within a section
-- preserve file content without modifications
+- Generate `prompt.md` at the configured output path.
+- Preserve section order.
+- Use section titles as markdown headings.
+- Depending on `path` flag print relative file path or skip it.
+- Wrap file contents in markdown code blocks when `block` is `true`.
+- Output plain file contents when `block` is `false`.
+- Separate multiple files within a section.
+- Preserve file content without modifications.
 
-### validation
+### Validation
 
-- reject missing or invalid configuration files
-- reject missing active prompts
-- reject missing or inaccessible referenced files
-- reject missing or invalid output paths
+- Reject missing or invalid configuration files.
+- Reject missing active prompts.
+- Reject missing or inaccessible referenced files.
+- Reject missing or invalid output paths.
