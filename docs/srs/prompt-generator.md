@@ -2,8 +2,10 @@ prompt generator
 
 ### input
 
-- accept path to `prompts.json`
-- load prompt configuration from the specified file
+- accept path to `context.json`
+- accept path to `prompt.json`
+- load configurations from the specified file
+- combine data needed by prompt
 
 ### active prompt
 
