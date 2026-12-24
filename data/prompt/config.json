@@ -1,0 +1,8 @@
+{
+  "output": "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/prompt.md",
+  "active": "implement_update",
+  "folders": [
+    "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/context",
+    "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/prompt"
+  ]
+}

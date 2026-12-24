@@ -1,0 +1,33 @@
+{
+  "contexts": [
+    {
+      "name": "script_template",
+      "description": "Contains the Python script template.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/template/main.py"
+      ]
+    },
+    {
+      "name": "prompt_generator_existing_source",
+      "description": "Contains the existing prompt generator implementation and configuration.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/lib/prompt_generator.py",
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/prompt_generator.py",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/context.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/prompt.json"
+      ]
+    },
+    {
+      "name": "prompt_generator_proposed_source",
+      "description": "Contains the proposed context-based prompt generator configuration.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/context/automation-scripts.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/context/script.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/context/tts.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/prompt/script.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/prompt/tts.json",
+        "/home/atari-monk/atari-monk/project/automation-scripts/data/prompt/config.json"
+      ]
+    }
+  ]
+}

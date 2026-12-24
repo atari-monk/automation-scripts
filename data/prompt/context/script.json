@@ -1,0 +1,22 @@
+{
+  "contexts": [
+    {
+      "name": "implement_srs_task",
+      "description": "Defines the task for implementing new code defined by Software Requirements Specification.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/prompts/content/implement-code/srs.md",
+        "/home/atari-monk/atari-monk/project/prompts/content/code-style/procedural.md"
+      ]
+    },
+    {
+      "name": "implement_update_task",
+      "description": "Defines instructions for updating an existing implementation.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/prompts/content/implement-code/update.md",
+        "/home/atari-monk/atari-monk/project/prompts/content/code-style/procedural.md",
+        "/home/atari-monk/atari-monk/project/automation-scripts/docs/implementation.md",
+        "/home/atari-monk/atari-monk/project/prompts/content/output/full-code.md"
+      ]
+    }
+  ]
+}

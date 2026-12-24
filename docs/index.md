@@ -3,6 +3,7 @@
 - [bash](bash.md)
 - [implementation](implementation.md)
 - [log-level](log-level.md)
+- [script-template](script-template.md)
 - [usage](usage.md)
 
 ## srs

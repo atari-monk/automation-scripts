@@ -2,10 +2,13 @@ Prompt Generator:
 
 ### Input
 
-- Accept path to `context.json`.
-- Accept path to `prompt.json`.
+- Accept path to `config.json`.
 - Load configurations from the specified file.
-- Combine data needed by prompt.
+
+### Load System
+
+- Load folders paths.
+- Recursivly load all json files in both folders and combine this data to be available in app.
 
 ### Active prompt
 

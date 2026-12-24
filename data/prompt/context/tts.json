@@ -1,0 +1,11 @@
+{
+  "contexts": [
+    {
+      "name": "markdown_tts_task",
+      "description": "Defines the task for generating text-to-speech Markdown content.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/prompts/content/markdown/tts.md"
+      ]
+    }
+  ]
+}

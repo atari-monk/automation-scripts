@@ -5,7 +5,7 @@ from pathlib import Path
 from lib.prompt_generator import (
     generate_prompt,
     load_config,
-    load_contexts,
+    load_configuration_data,
     resolve_output_path,
     write_output,
 )
@@ -14,21 +14,15 @@ from lib.prompt_generator import (
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Generate a Markdown prompt from context and prompt "
-            "JSON configurations."
+            "Generate a Markdown prompt from recursively loaded "
+            "context and prompt JSON configurations."
         )
     )
 
     parser.add_argument(
-        "context",
+        "config",
         type=Path,
-        help="Path to context.json",
-    )
-
-    parser.add_argument(
-        "prompt",
-        type=Path,
-        help="Path to prompt.json",
+        help="Path to config.json",
     )
 
     return parser.parse_args()
@@ -37,22 +31,21 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
-    context_path = args.context.resolve()
-    prompt_path = args.prompt.resolve()
+    config_path = args.config.resolve()
 
-    contexts = load_contexts(context_path)
-    config = load_config(prompt_path)
+    config = load_config(config_path)
+
+    contexts, prompts = load_configuration_data(config)
 
     content = generate_prompt(
         config=config,
         contexts=contexts,
-        prompt_path=prompt_path,
-        context_path=context_path,
+        prompts=prompts,
     )
 
     output_path = resolve_output_path(
         config=config,
-        config_path=prompt_path,
+        config_path=config_path,
     )
 
     write_output(output_path, content)

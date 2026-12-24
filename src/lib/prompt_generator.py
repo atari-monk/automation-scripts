@@ -11,6 +11,7 @@ class Context:
     name: str
     description: str
     files: list[str]
+    source_path: Path
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,7 @@ class Section:
 class Prompt:
     name: str
     sections: list[Section]
+    source_path: Path
 
 
 @dataclass(frozen=True)
@@ -38,7 +40,7 @@ class ContextConfig:
 class Config:
     output: str
     active: str
-    prompts: list[Prompt]
+    folders: list[Path]
 
 
 @dataclass
@@ -74,7 +76,7 @@ def require_boolean(value: Any, name: str) -> bool:
     return value
 
 
-def parse_context(data: Any) -> Context:
+def parse_context(data: Any, source_path: Path) -> Context:
     context = require_dict(data, "context")
 
     name = require_string(context.get("name"), "context name")
@@ -95,6 +97,7 @@ def parse_context(data: Any) -> Context:
             require_string(filename, "context file path")
             for filename in files
         ],
+        source_path=source_path,
     )
 
 
@@ -143,7 +146,7 @@ def parse_section(data: Any) -> Section:
     )
 
 
-def parse_prompt(data: Any) -> Prompt:
+def parse_prompt(data: Any, source_path: Path) -> Prompt:
     prompt = require_dict(data, "prompt")
 
     name = require_string(prompt.get("name"), "prompt name")
@@ -155,12 +158,16 @@ def parse_prompt(data: Any) -> Prompt:
             parse_section(section)
             for section in sections
         ],
+        source_path=source_path,
     )
 
 
 def load_json(path: Path, name: str) -> dict[str, Any]:
     if not path.is_file():
         raise FileNotFoundError(f"{name} file not found: {path}")
+
+    if not os.access(path, os.R_OK):
+        raise PermissionError(f"{name} file is not readable: {path}")
 
     try:
         with path.open("r", encoding="utf-8") as file:
@@ -177,69 +184,134 @@ def load_json(path: Path, name: str) -> dict[str, Any]:
         ) from error
 
 
-def load_contexts(path: Path) -> ContextConfig:
-    data = load_json(path, "Context configuration")
+def resolve_folder(folder: str, config_path: Path) -> Path:
+    path = Path(folder)
 
-    contexts = require_list(
-        data.get("contexts"),
-        "contexts",
-    )
+    if not path.is_absolute():
+        path = config_path.parent / path
 
-    if not contexts:
-        raise ValueError("Context configuration contains no contexts")
-
-    parsed_contexts = [
-        parse_context(context)
-        for context in contexts
-    ]
-
-    names = [
-        context.name
-        for context in parsed_contexts
-    ]
-
-    if len(names) != len(set(names)):
-        raise ValueError(
-            "Context configuration contains duplicate names"
-        )
-
-    return ContextConfig(contexts=parsed_contexts)
+    return path.resolve()
 
 
 def load_config(path: Path) -> Config:
-    data = load_json(path, "Prompt configuration")
+    data = load_json(path, "Configuration")
 
     output = require_string(data.get("output"), "output path")
     active = require_string(data.get("active"), "active prompt")
-    prompts = require_list(data.get("prompts"), "prompts")
 
-    if not prompts:
-        raise ValueError("Prompt configuration contains no prompts")
+    folders = require_list(data.get("folders"), "folders")
 
-    parsed_prompts = [
-        parse_prompt(prompt)
-        for prompt in prompts
+    if not folders:
+        raise ValueError("Configuration contains no folders")
+
+    resolved_folders = [
+        resolve_folder(
+            require_string(folder, "folder path"),
+            path,
+        )
+        for folder in folders
     ]
 
     names = [
-        prompt.name
-        for prompt in parsed_prompts
+        str(folder)
+        for folder in resolved_folders
     ]
 
     if len(names) != len(set(names)):
-        raise ValueError(
-            "Prompt configuration contains duplicate names"
-        )
+        raise ValueError("Configuration contains duplicate folders")
 
     return Config(
         output=output,
         active=active,
-        prompts=parsed_prompts,
+        folders=resolved_folders,
     )
 
 
-def find_active_prompt(config: Config) -> Prompt:
-    for prompt in config.prompts:
+def load_configuration_data(
+    config: Config,
+) -> tuple[ContextConfig, list[Prompt]]:
+    contexts: list[Context] = []
+    prompts: list[Prompt] = []
+
+    for folder in config.folders:
+        if not folder.is_dir():
+            raise FileNotFoundError(
+                f"Configuration folder not found: {folder}"
+            )
+
+        if not os.access(folder, os.R_OK):
+            raise PermissionError(
+                f"Configuration folder is not readable: {folder}"
+            )
+
+        json_files = sorted(folder.rglob("*.json"))
+
+        for path in json_files:
+            if not path.is_file():
+                continue
+
+            data = load_json(path, "Configuration")
+
+            if "contexts" in data:
+                context_data = require_list(
+                    data["contexts"],
+                    "contexts",
+                )
+
+                contexts.extend(
+                    parse_context(context, path)
+                    for context in context_data
+                )
+
+            if "prompts" in data:
+                prompt_data = require_list(
+                    data["prompts"],
+                    "prompts",
+                )
+
+                prompts.extend(
+                    parse_prompt(prompt, path)
+                    for prompt in prompt_data
+                )
+
+    context_names = [
+        context.name
+        for context in contexts
+    ]
+
+    if len(context_names) != len(set(context_names)):
+        raise ValueError(
+            "Configuration folders contain duplicate context names"
+        )
+
+    prompt_names = [
+        prompt.name
+        for prompt in prompts
+    ]
+
+    if len(prompt_names) != len(set(prompt_names)):
+        raise ValueError(
+            "Configuration folders contain duplicate prompt names"
+        )
+
+    if not contexts:
+        raise ValueError(
+            "Configuration folders contain no contexts"
+        )
+
+    if not prompts:
+        raise ValueError(
+            "Configuration folders contain no prompts"
+        )
+
+    return ContextConfig(contexts=contexts), prompts
+
+
+def find_active_prompt(
+    config: Config,
+    prompts: list[Prompt],
+) -> Prompt:
+    for prompt in prompts:
         if prompt.name == config.active:
             return prompt
 
@@ -257,11 +329,11 @@ def find_context(
     raise ValueError(f"Context not found: {name}")
 
 
-def resolve_file(filename: str, config_path: Path) -> Path:
+def resolve_file(filename: str, source_path: Path) -> Path:
     path = Path(filename)
 
     if not path.is_absolute():
-        path = config_path.parent / path
+        path = source_path.parent / path
 
     path = path.resolve()
 
@@ -365,19 +437,20 @@ def render_file(
 def resolve_section_files(
     section: Section,
     contexts: ContextConfig,
-) -> list[str]:
+) -> tuple[list[str], Path]:
     if section.context is None:
-        return section.files
+        raise ValueError(
+            "Section does not reference a context"
+        )
 
     context = find_context(contexts, section.context)
 
-    return context.files
+    return context.files, context.source_path
 
 
 def render_section(
     section: Section,
     contexts: ContextConfig,
-    context_path: Path,
     prompt_path: Path,
     document: Document,
 ) -> None:
@@ -386,28 +459,23 @@ def render_section(
         f"{section.level} {section.title}",
     )
 
-    filenames = resolve_section_files(section, contexts)
+    if section.context is not None:
+        filenames, source_path = resolve_section_files(
+            section,
+            contexts,
+        )
+    else:
+        filenames = section.files
+        source_path = prompt_path
 
     for filename in filenames:
-        source_path = (
-            context_path
-            if section.context is not None
-            else prompt_path
-        )
-
-        base_path = (
-            context_path.parent
-            if section.context is not None
-            else prompt_path.parent
-        )
-
         path = resolve_file(filename, source_path)
 
         parts = render_file(
             path=path,
             block=section.block,
             include_path=section.path,
-            base_path=base_path,
+            base_path=source_path.parent,
         )
 
         for part in parts:
@@ -417,18 +485,16 @@ def render_section(
 def generate_prompt(
     config: Config,
     contexts: ContextConfig,
-    prompt_path: Path,
-    context_path: Path,
+    prompts: list[Prompt],
 ) -> str:
-    prompt = find_active_prompt(config)
+    prompt = find_active_prompt(config, prompts)
     document = create_document()
 
     for section in prompt.sections:
         render_section(
             section=section,
             contexts=contexts,
-            context_path=context_path,
-            prompt_path=prompt_path,
+            prompt_path=prompt.source_path,
             document=document,
         )
 
