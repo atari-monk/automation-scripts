@@ -1,0 +1,4 @@
+{
+  "script": ["implement_srs", "implement_update"],
+  "tts": ["markdown_tts"]
+}

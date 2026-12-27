@@ -1,32 +1,34 @@
 Prompt Generator:
 
-### Input
+## Input
 
-- Accept path to `config.json`.
-- Load configurations from the specified file.
+- Accept path to `prompt` folder.
 
-### Load System
+## Load System
 
-- Load folders paths.
-- Recursivly load all json files in both folders and combine this data to be available in app.
+- Load `.config.json` file.
+- Ignore `_list.json` file.
+- Load data json files form folder.
+- Data files contain `prompts` and `contexts` or only `contexts`.
 
-### Active prompt
+## Active prompt
 
 - Identify prompt matching the active name.
 - Generate content only for the active prompt.
 
-### Script output
+## Script output
 
 - Generate `prompt.md` at the configured output path.
 - Preserve section order.
-- Use section titles as markdown headings.
+- Use section titles as markdown headings. (Remove level field)
+- If there is no title or it is empty do not render title, skip it and use only file content.
 - Depending on `path` flag print relative file path or skip it.
 - Wrap file contents in markdown code blocks when `block` is `true`.
 - Output plain file contents when `block` is `false`.
 - Separate multiple files within a section.
 - Preserve file content without modifications.
 
-### Validation
+## Validation
 
 - Reject missing or invalid configuration files.
 - Reject missing active prompts.
