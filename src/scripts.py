@@ -58,7 +58,7 @@ def main() -> int:
     parser.add_argument(
         "--config",
         type=Path,
-        default=Path(__file__).with_name("scripts.json"),
+        default=Path("/home/atari-monk/atari-monk/project/automation-scripts/data/scripts.json"),
         help="Path to the JSON configuration file.",
     )
 

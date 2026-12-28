@@ -89,7 +89,7 @@ def run():
 
     parser.add_argument(
         "--config",
-        default=Path(__file__).parent / "trim-config.json"
+        default=Path("/home/atari-monk/atari-monk/project/automation-scripts/data/trim-config.json")
     )
 
     args = parser.parse_args()

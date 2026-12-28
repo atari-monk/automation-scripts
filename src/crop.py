@@ -29,7 +29,7 @@ def run():
 
     parser.add_argument(
         "--config",
-        default=Path(__file__).parent / "crop-config.json"
+        default=Path("/home/atari-monk/atari-monk/project/automation-scripts/data/crop-config.json")
     )
 
     args = parser.parse_args()
