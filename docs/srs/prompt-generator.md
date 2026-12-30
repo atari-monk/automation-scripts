@@ -1,4 +1,10 @@
-Prompt Generator:
+# Prompt Generator - SRS
+
+## Master json file
+
+- Load file `/home/atari-monk/atari-monk/project/commands/data/prompts.json`.
+- This is all global prompts defined in `commands` repository.
+- Load `prompts` and `contexts` from it.
 
 ## Input
 
@@ -7,7 +13,7 @@ Prompt Generator:
 ## Load System
 
 - Load `.config.json` file.
-- Ignore `_list.json` file.
+- Ignore all file names starting with `_`.
 - Load data json files form folder.
 - Data files contain `prompts` and `contexts` or only `contexts`.
 
@@ -34,3 +40,7 @@ Prompt Generator:
 - Reject missing active prompts.
 - Reject missing or inaccessible referenced files.
 - Reject missing or invalid output paths.
+
+## Clipboard
+
+- Place prompt in clipboard (ubuntu)

@@ -1,3 +1,5 @@
+# Script Template
+
 ```py
 from pathlib import Path
 import argparse

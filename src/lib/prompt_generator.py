@@ -1,9 +1,16 @@
 import json
 import os
 import re
+import shutil
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, cast
+
+
+MASTER_PROMPTS_PATH = Path(
+    "/home/atari-monk/atari-monk/project/commands/data/prompts.json"
+)
 
 
 @dataclass(frozen=True)
@@ -244,13 +251,6 @@ def resolve_prompt_folder(path: Path) -> Path:
     return path
 
 
-def resolve_config_path(path: Path) -> Path:
-    if path.is_dir():
-        return path / ".config.json"
-
-    return path
-
-
 def load_config(path: Path) -> Config:
     if path.is_dir():
         prompt_folder = resolve_prompt_folder(path)
@@ -283,63 +283,43 @@ def load_config(path: Path) -> Config:
     )
 
 
-def load_configuration_data(
-    config: Config,
-) -> tuple[ContextConfig, list[Prompt]]:
-    contexts: list[Context] = []
-    prompts: list[Prompt] = []
+def load_data_file(
+    path: Path,
+    contexts: list[Context],
+    prompts: list[Prompt],
+) -> None:
+    data = load_json(
+        path,
+        "Data",
+    )
 
-    for folder in [config.prompt_folder]:
-        if not folder.is_dir():
-            raise FileNotFoundError(
-                f"Configuration folder not found: {folder}"
-            )
+    if "contexts" in data:
+        context_data = require_list(
+            data["contexts"],
+            "contexts",
+        )
 
-        if not os.access(folder, os.R_OK):
-            raise PermissionError(
-                f"Configuration folder is not readable: {folder}"
-            )
+        contexts.extend(
+            parse_context(context, path)
+            for context in context_data
+        )
 
-        json_files = sorted(folder.rglob("*.json"))
+    if "prompts" in data:
+        prompt_data = require_list(
+            data["prompts"],
+            "prompts",
+        )
 
-        for path in json_files:
-            if path.name in {"_list.json", ".config.json"}:
-                continue
+        prompts.extend(
+            parse_prompt(prompt, path)
+            for prompt in prompt_data
+        )
 
-            if not path.is_file():
-                continue
 
-            data = load_json(
-                path,
-                "Data",
-            )
-
-            if "contexts" not in data:
-                raise ValueError(
-                    f"Data file must contain contexts: {path}"
-                )
-
-            context_data = require_list(
-                data["contexts"],
-                "contexts",
-            )
-
-            contexts.extend(
-                parse_context(context, path)
-                for context in context_data
-            )
-
-            if "prompts" in data:
-                prompt_data = require_list(
-                    data["prompts"],
-                    "prompts",
-                )
-
-                prompts.extend(
-                    parse_prompt(prompt, path)
-                    for prompt in prompt_data
-                )
-
+def validate_unique_names(
+    contexts: list[Context],
+    prompts: list[Prompt],
+) -> None:
     context_names = [
         context.name
         for context in contexts
@@ -360,15 +340,71 @@ def load_configuration_data(
             "Configuration folders contain duplicate prompt names"
         )
 
-    if not contexts:
-        raise ValueError(
-            "Configuration folder contains no contexts"
+
+def load_configuration_data(
+    config: Config,
+) -> tuple[ContextConfig, list[Prompt]]:
+    contexts: list[Context] = []
+    prompts: list[Prompt] = []
+
+    master_data = load_json(
+        MASTER_PROMPTS_PATH,
+        "Master prompts",
+    )
+
+    if "contexts" in master_data:
+        context_data = require_list(
+            master_data["contexts"],
+            "master contexts",
         )
 
-    if not prompts:
-        raise ValueError(
-            "Configuration folder contains no prompts"
+        contexts.extend(
+            parse_context(context, MASTER_PROMPTS_PATH)
+            for context in context_data
         )
+
+    if "prompts" in master_data:
+        prompt_data = require_list(
+            master_data["prompts"],
+            "master prompts",
+        )
+
+        prompts.extend(
+            parse_prompt(prompt, MASTER_PROMPTS_PATH)
+            for prompt in prompt_data
+        )
+
+    folder = config.prompt_folder
+
+    if not folder.is_dir():
+        raise FileNotFoundError(
+            f"Configuration folder not found: {folder}"
+        )
+
+    if not os.access(folder, os.R_OK):
+        raise PermissionError(
+            f"Configuration folder is not readable: {folder}"
+        )
+
+    json_files = sorted(
+        path
+        for path in folder.rglob("*.json")
+        if not path.name.startswith("_")
+        and path.name != ".config.json"
+        and path.is_file()
+    )
+
+    for path in json_files:
+        load_data_file(
+            path,
+            contexts,
+            prompts,
+        )
+
+    validate_unique_names(
+        contexts,
+        prompts,
+    )
 
     return ContextConfig(contexts=contexts), prompts
 
@@ -442,6 +478,18 @@ def render_document(document: Document) -> str:
     ]
 
     return "\n\n".join(blocks) + "\n"
+
+
+def render_heading(title: str) -> str:
+    title = title.strip()
+
+    if not title:
+        return ""
+
+    if re.match(r"^#{1,6}\s+", title):
+        return title
+
+    return f"# {title}"
 
 
 def render_file(
@@ -540,10 +588,12 @@ def render_section(
     prompt_path: Path,
     document: Document,
 ) -> None:
-    if section.title.strip():
+    heading = render_heading(section.title)
+
+    if heading:
         add_block(
             document,
-            section.title,
+            heading,
         )
 
     if section.context is not None:
@@ -599,7 +649,6 @@ def generate_prompt(
 
 def resolve_output_path(
     config: Config,
-    config_path: Path | None = None,
 ) -> Path:
     path = Path(config.output)
 
@@ -653,4 +702,45 @@ def write_output(
     except OSError as error:
         raise OSError(
             f"Could not write output file: {path}: {error}"
+        ) from error
+
+
+def copy_to_clipboard(content: str) -> None:
+    executable = shutil.which("wl-copy")
+
+    if executable is None:
+        executable = shutil.which("xclip")
+
+        if executable is None:
+            raise RuntimeError(
+                "No supported clipboard utility found."
+            )
+
+        command = [
+            executable,
+            "-selection",
+            "clipboard",
+            "-i",
+        ]
+    else:
+        command = [executable]
+
+    try:
+        process = subprocess.Popen(
+            command,
+            stdin=subprocess.PIPE,
+            text=True,
+        )
+
+        if process.stdin is None:
+            raise RuntimeError(
+                "Could not open clipboard input."
+            )
+
+        process.stdin.write(content)
+        process.stdin.close()
+
+    except OSError as error:
+        raise RuntimeError(
+            f"Could not copy prompt to clipboard: {error}"
         ) from error

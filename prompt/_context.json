@@ -1,0 +1,19 @@
+{
+  "contexts": [
+    {
+      "name": "script_template",
+      "description": "Project uses this python script template for all scripts.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/docs/script-template.md"
+      ]
+    },
+    {
+      "name": "prompt_generator_source",
+      "description": "Prompt generator script.",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/lib/prompt_generator.py",
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/prompt_generator.py"
+      ]
+    }
+  ]
+}

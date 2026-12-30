@@ -9,6 +9,6 @@
     "folders": [".git"]
   },
   "general": {
-    "folders": [".vscode"]
+    "folders": [".vscode", "build"]
   }
 }

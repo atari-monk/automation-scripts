@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 from lib.prompt_generator import (
+    copy_to_clipboard,
     generate_prompt,
     load_config,
     load_configuration_data,
@@ -53,6 +54,11 @@ def main() -> None:
         content,
     )
 
+    copy_to_clipboard(content)
+
+    print(f"Prompt generated: {output_path}")
+    print("Prompt copied to clipboard.")
+
 
 if __name__ == "__main__":
     try:
@@ -63,6 +69,7 @@ if __name__ == "__main__":
         FileNotFoundError,
         PermissionError,
         OSError,
+        RuntimeError,
     ) as error:
         print(
             error,

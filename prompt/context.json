@@ -1,0 +1,30 @@
+{
+  "contexts": [
+    {
+      "name": "developer_context",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/docs/script-template.md"
+      ]
+    },
+    {
+      "name": "update_context",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/docs/script-template.md"
+      ]
+    },
+    {
+      "name": "existing_source",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/lib/prompt_generator.py",
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/prompt_generator.py"
+      ]
+    },
+    {
+      "name": "proposed_source",
+      "files": [
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/lib/prompt_generator.py",
+        "/home/atari-monk/atari-monk/project/automation-scripts/src/prompt_generator.py"
+      ]
+    }
+  ]
+}
