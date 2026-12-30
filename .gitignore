@@ -3,5 +3,4 @@ __pycache__
 .venv
 
 paths
-prompt/prompt.md
-prompt/response.md
+prompts/prompt.md

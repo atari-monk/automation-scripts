@@ -18,7 +18,6 @@ class Context:
     name: str
     description: str
     files: list[str]
-    source_path: Path
 
 
 @dataclass(frozen=True)
@@ -34,7 +33,6 @@ class Section:
 class Prompt:
     name: str
     sections: list[Section]
-    source_path: Path
 
 
 @dataclass(frozen=True)
@@ -46,6 +44,7 @@ class ContextConfig:
 class Config:
     output: str
     active: str
+    project_root: Path
     prompt_folder: Path
 
 
@@ -82,7 +81,9 @@ def require_optional_string(value: Any, name: str) -> str:
         return ""
 
     if not isinstance(value, str):
-        raise ValueError(f"Invalid {name}: expected a string")
+        raise ValueError(
+            f"Invalid {name}: expected a string"
+        )
 
     return value
 
@@ -96,7 +97,7 @@ def require_boolean(value: Any, name: str) -> bool:
     return value
 
 
-def parse_context(data: Any, source_path: Path) -> Context:
+def parse_context(data: Any) -> Context:
     context = require_dict(data, "context")
 
     name = require_string(
@@ -116,19 +117,21 @@ def parse_context(data: Any, source_path: Path) -> Context:
         "context files",
     )
 
-    if not files:
-        raise ValueError(
-            f"Context has no files: {name}"
-        )
+    parsed_files: list[str] = []
+
+    for filename in files:
+        if not isinstance(filename, str):
+            raise ValueError(
+                "Invalid context file path: expected a string"
+            )
+
+        if filename.strip():
+            parsed_files.append(filename)
 
     return Context(
         name=name,
         description=description,
-        files=[
-            require_string(filename, "context file path")
-            for filename in files
-        ],
-        source_path=source_path,
+        files=parsed_files,
     )
 
 
@@ -186,7 +189,7 @@ def parse_section(data: Any) -> Section:
     )
 
 
-def parse_prompt(data: Any, source_path: Path) -> Prompt:
+def parse_prompt(data: Any) -> Prompt:
     prompt = require_dict(data, "prompt")
 
     name = require_string(
@@ -205,7 +208,6 @@ def parse_prompt(data: Any, source_path: Path) -> Prompt:
             parse_section(section)
             for section in sections
         ],
-        source_path=source_path,
     )
 
 
@@ -235,31 +237,42 @@ def load_json(path: Path, name: str) -> dict[str, Any]:
         ) from error
 
 
-def resolve_prompt_folder(path: Path) -> Path:
-    path = path.resolve()
+def resolve_prompt_folder(project_root: Path) -> Path:
+    project_root = project_root.resolve()
 
-    if not path.is_dir():
+    if not project_root.is_dir():
         raise FileNotFoundError(
-            f"Prompt folder not found: {path}"
+            f"Project folder not found: {project_root}"
         )
 
-    if not os.access(path, os.R_OK):
+    if not os.access(project_root, os.R_OK):
         raise PermissionError(
-            f"Prompt folder is not readable: {path}"
+            f"Project folder is not readable: {project_root}"
         )
 
-    return path
+    prompt_folder = project_root / "prompts"
 
-
-def load_config(path: Path) -> Config:
-    if path.is_dir():
-        prompt_folder = resolve_prompt_folder(path)
-        config_path = prompt_folder / ".config.json"
-    else:
-        config_path = path.resolve()
-        prompt_folder = resolve_prompt_folder(
-            config_path.parent
+    if not prompt_folder.is_dir():
+        raise FileNotFoundError(
+            f"Prompt folder not found: {prompt_folder}"
         )
+
+    if not os.access(prompt_folder, os.R_OK):
+        raise PermissionError(
+            f"Prompt folder is not readable: {prompt_folder}"
+        )
+
+    return prompt_folder
+
+
+def load_config(project_folder: Path) -> Config:
+    project_root = project_folder.resolve()
+
+    prompt_folder = resolve_prompt_folder(
+        project_root
+    )
+
+    config_path = prompt_folder / ".config.json"
 
     data = load_json(
         config_path,
@@ -279,6 +292,7 @@ def load_config(path: Path) -> Config:
     return Config(
         output=output,
         active=active,
+        project_root=project_root,
         prompt_folder=prompt_folder,
     )
 
@@ -300,7 +314,7 @@ def load_data_file(
         )
 
         contexts.extend(
-            parse_context(context, path)
+            parse_context(context)
             for context in context_data
         )
 
@@ -311,7 +325,7 @@ def load_data_file(
         )
 
         prompts.extend(
-            parse_prompt(prompt, path)
+            parse_prompt(prompt)
             for prompt in prompt_data
         )
 
@@ -359,7 +373,7 @@ def load_configuration_data(
         )
 
         contexts.extend(
-            parse_context(context, MASTER_PROMPTS_PATH)
+            parse_context(context)
             for context in context_data
         )
 
@@ -370,25 +384,13 @@ def load_configuration_data(
         )
 
         prompts.extend(
-            parse_prompt(prompt, MASTER_PROMPTS_PATH)
+            parse_prompt(prompt)
             for prompt in prompt_data
-        )
-
-    folder = config.prompt_folder
-
-    if not folder.is_dir():
-        raise FileNotFoundError(
-            f"Configuration folder not found: {folder}"
-        )
-
-    if not os.access(folder, os.R_OK):
-        raise PermissionError(
-            f"Configuration folder is not readable: {folder}"
         )
 
     json_files = sorted(
         path
-        for path in folder.rglob("*.json")
+        for path in config.prompt_folder.rglob("*.json")
         if not path.name.startswith("_")
         and path.name != ".config.json"
         and path.is_file()
@@ -437,12 +439,12 @@ def find_context(
 
 def resolve_file(
     filename: str,
-    source_path: Path,
+    project_root: Path,
 ) -> Path:
     path = Path(filename)
 
     if not path.is_absolute():
-        path = source_path.parent / path
+        path = project_root / path
 
     path = path.resolve()
 
@@ -496,7 +498,7 @@ def render_file(
     path: Path,
     block: bool,
     include_path: bool,
-    base_path: Path,
+    project_root: Path,
 ) -> str:
     if not path.is_file():
         raise FileNotFoundError(
@@ -526,7 +528,7 @@ def render_file(
     if include_path:
         relative_path = os.path.relpath(
             path,
-            base_path,
+            project_root,
         )
 
         parts.append(f"`{relative_path}`")
@@ -565,29 +567,26 @@ def render_file(
     return "\n\n".join(parts)
 
 
-def resolve_section_files(
-    section: Section,
-    contexts: ContextConfig,
-) -> tuple[list[str], Path]:
-    if section.context is None:
-        raise ValueError(
-            "Section does not reference a context"
-        )
-
-    context = find_context(
-        contexts,
-        section.context,
-    )
-
-    return context.files, context.source_path
-
-
 def render_section(
     section: Section,
     contexts: ContextConfig,
-    prompt_path: Path,
     document: Document,
+    project_root: Path,
 ) -> None:
+    if section.context is not None:
+        context = find_context(
+            contexts,
+            section.context,
+        )
+
+        filenames = context.files
+
+        if not filenames:
+            return
+
+    else:
+        filenames = section.files
+
     heading = render_heading(section.title)
 
     if heading:
@@ -596,26 +595,17 @@ def render_section(
             heading,
         )
 
-    if section.context is not None:
-        filenames, source_path = resolve_section_files(
-            section,
-            contexts,
-        )
-    else:
-        filenames = section.files
-        source_path = prompt_path
-
     for filename in filenames:
         path = resolve_file(
             filename,
-            source_path,
+            project_root,
         )
 
         content = render_file(
             path=path,
             block=section.block,
             include_path=section.path,
-            base_path=source_path.parent,
+            project_root=project_root,
         )
 
         add_block(
@@ -640,8 +630,8 @@ def generate_prompt(
         render_section(
             section=section,
             contexts=contexts,
-            prompt_path=prompt.source_path,
             document=document,
+            project_root=config.project_root,
         )
 
     return render_document(document)
@@ -653,7 +643,7 @@ def resolve_output_path(
     path = Path(config.output)
 
     if not path.is_absolute():
-        path = config.prompt_folder / path
+        path = config.project_root / path
 
     return path.resolve()
 

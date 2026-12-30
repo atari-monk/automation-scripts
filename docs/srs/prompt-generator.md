@@ -8,7 +8,9 @@
 
 ## Input
 
-- Accept path to `prompt` folder.
+- Accept path to project folder.
+- Use project root when deafling with relative file paths.
+- Check and use `prompts` folder in project folder to load jsons.
 
 ## Load System
 
@@ -16,6 +18,14 @@
 - Ignore all file names starting with `_`.
 - Load data json files form folder.
 - Data files contain `prompts` and `contexts` or only `contexts`.
+
+### Context handling
+
+- Contexts may contain an empty `files` array.
+- Ignore empty or whitespace-only file paths.
+- If a context has no valid file paths after filtering, skip the entire section, including its heading.
+- Reject non-string file path entries.
+- Reject referenced files that are missing or inaccessible.
 
 ## Active prompt
 
@@ -38,7 +48,6 @@
 
 - Reject missing or invalid configuration files.
 - Reject missing active prompts.
-- Reject missing or inaccessible referenced files.
 - Reject missing or invalid output paths.
 
 ## Clipboard

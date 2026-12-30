@@ -12,7 +12,7 @@ from lib.prompt_generator import (
 )
 
 
-def parse_args() -> argparse.Namespace:
+def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description=(
             "Generate a Markdown prompt from JSON "
@@ -21,25 +21,28 @@ def parse_args() -> argparse.Namespace:
     )
 
     parser.add_argument(
-        "prompt_folder",
+        "project_folder",
         type=Path,
         help=(
-            "Path to the prompt folder containing "
-            ".config.json and JSON data files."
+            "Path to the project folder containing "
+            "the prompts directory."
         ),
     )
 
-    return parser.parse_args()
+    return parser
 
 
 def main() -> None:
-    args = parse_args()
+    parser = create_parser()
+    args = parser.parse_args()
 
-    prompt_folder = args.prompt_folder.resolve()
+    config = load_config(
+        args.project_folder
+    )
 
-    config = load_config(prompt_folder)
-
-    contexts, prompts = load_configuration_data(config)
+    contexts, prompts = load_configuration_data(
+        config
+    )
 
     content = generate_prompt(
         config=config,
@@ -47,7 +50,9 @@ def main() -> None:
         prompts=prompts,
     )
 
-    output_path = resolve_output_path(config)
+    output_path = resolve_output_path(
+        config
+    )
 
     write_output(
         output_path,
